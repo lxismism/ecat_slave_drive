@@ -112,6 +112,21 @@ bool EcatSlave::init() noexcept
     g_cfg.esc_check_dc_handler = ecat_dc_check;
     ecat_slv_init(&g_cfg);
 
+    /* LAN9252 host IRQ configuration (from Keten ESC_init):
+     * IRQ_CFG = 0x054: enable IRQ, push-pull, active low;
+     * INT_EN  = 0x05C: enable interrupt. */
+    if (!lan9252_.write32(0x0054u, 0x00000101u)) {
+        return false;
+    }
+    if (!lan9252_.write32(0x005Cu, 0x00000001u)) {
+        return false;
+    }
+    {
+        uint32_t irq_status = 0u;
+        (void)lan9252_.read32(0x0058u, irq_status);
+    }
+    ESC_ALeventmaskwrite(0u);
+
     pdiIrq_.enable();
     sync0Irq_.enable();
     sync1Irq_.enable();
@@ -153,6 +168,7 @@ void EcatSlave::enableInterrupt(uint32_t mask) noexcept
 
     if ((mask & ESCREG_ALEVENT_DC_SYNC0) != 0u) {
         sync0Irq_.enable();
+        mask &= ~ESCREG_ALEVENT_DC_SYNC0;
     }
     if ((mask & ESCREG_ALEVENT_DC_SYNC1) != 0u) {
         sync1Irq_.enable();
@@ -167,6 +183,7 @@ void EcatSlave::disableInterrupt(uint32_t mask) noexcept
 
     if ((mask & ESCREG_ALEVENT_DC_SYNC0) != 0u) {
         sync0Irq_.disable();
+        mask &= ~ESCREG_ALEVENT_DC_SYNC0;
     }
     if ((mask & ESCREG_ALEVENT_DC_SYNC1) != 0u) {
         sync1Irq_.disable();
@@ -182,6 +199,10 @@ void EcatSlave::onPdiIrq() noexcept
 
 void EcatSlave::onSync0Irq() noexcept
 {
+    if (ESCvar.dcsync == 0u) {
+        ESCvar.dcsync = 1;
+        ESCvar.synccounterlimit = 200;
+    }
     sync0Pending_.store(true, std::memory_order_release);
 }
 
@@ -255,11 +276,10 @@ uint16_t EcatSlave::onDcCheck() noexcept
     ESCvar.dcsync = 1;
     ESCvar.synccounterlimit = 200;
 
-    if (enableDc() == 0u) {
-        ESCvar.dcsync = 0;
-        return ALERR_DCINVALIDSYNCCFG;
-    }
-
+    /* Keten's _dc_checker() sets dcsync=1 and returns 0 even if the
+     * ESC_CONFIG DC_SYNC_OUT check is not yet visible at SAFEOP.
+     * SYNC0 activation is configured by the master before OP. */
+    (void)enableDc();
     return 0u;
 }
 

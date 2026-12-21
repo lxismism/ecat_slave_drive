@@ -22,12 +22,13 @@ namespace ecat {
 
 void DebugApp::onOutputs() noexcept
 {
-    Obj.txcounter = test;
+    /* RxPDO is 0x7000:01 -> Obj.rxcounter, updated by SOES before this hook. */
 }
 
 void DebugApp::onInputs() noexcept
 {
-    Obj.rxcounter = test;
+    /* TxPDO is 0x6000:01 -> Obj.txcounter. */
+    Obj.txcounter = test;
 }
 
 bool DebugApp::onDcCheck() noexcept
