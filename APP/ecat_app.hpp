@@ -57,7 +57,14 @@ public:
     void onInputs() noexcept;
     uint16_t onDcCheck() noexcept;
 
+    void enableInterrupt(uint32_t mask) noexcept;
+    void disableInterrupt(uint32_t mask) noexcept;
+
+
 private:
+
+    uint32_t enableDc() noexcept;
+
     Module::Lan9252& lan9252_;
     EcatApp& app_;
     bsp::Exti& pdiIrq_;

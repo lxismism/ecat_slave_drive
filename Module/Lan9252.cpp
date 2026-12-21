@@ -78,10 +78,16 @@ constexpr uint32_t pramCount(uint32_t status) noexcept
 
 } // namespace
 
+Lan9252::Lan9252(bsp::SpiBus& spi,
+                 bsp::GpioPort& cs,
+                 bsp::GpioPort& rst,
+                 bsp::Clock& clock) noexcept
+    : spi_(spi), cs_(cs), rst_(rst), clock_(clock){}
+
 bool Lan9252::reset()noexcept{
-    rst_.Pulldown();
+    rst_.setLow();
     clock_.delayMs(kResetDelayMs);
-    rst_.Pullup();
+    rst_.setHigh();
     clock_.delayMs(kResetDelayMs);
     return true;
 }
@@ -97,10 +103,10 @@ bool Lan9252::read32(uint16_t addr, uint32_t &value)noexcept{
 
     uint8_t dummy[4] = {0xFF, 0xFF, 0xFF, 0xFF};
     uint8_t data[4]{0};
-    cs_.Pulldown();
+    cs_.setLow();
     const bool ok = spi_.write(cmd, 4U) &&
          spi_.transfer(dummy, data, 4U);
-    cs_.Pullup();
+    cs_.setHigh();
     
     if(!ok){
         return false;
@@ -128,9 +134,9 @@ bool Lan9252::write32(uint16_t addr, uint32_t value)noexcept{
         static_cast<uint8_t>(value >> 16U),
         static_cast<uint8_t>(value >> 24U)
     };
-    cs_.Pulldown();
+    cs_.setLow();
     const bool ok = spi_.write(tx, 7U);
-    cs_.Pullup();
+    cs_.setHigh();
 
     return ok;
 }

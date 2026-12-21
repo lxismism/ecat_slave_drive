@@ -23,8 +23,8 @@ public:
         : port_(port), pin_(pin) {}    
     ~GpioPort() = default;
 
-    void Pullup(void) noexcept { HAL_GPIO_WritePin(port_, pin_, GPIO_PIN_SET); };
-    void Pulldown(void) noexcept{ HAL_GPIO_WritePin(port_, pin_, GPIO_PIN_RESET); };
+    void setHigh(void) noexcept { HAL_GPIO_WritePin(port_, pin_, GPIO_PIN_SET); };
+    void setLow(void) noexcept{ HAL_GPIO_WritePin(port_, pin_, GPIO_PIN_RESET); };
 
     /* 返回当前电平：true = 高，false = 低 */
     bool read() noexcept { return HAL_GPIO_ReadPin(port_, pin_) == GPIO_PIN_SET; };

@@ -11,18 +11,36 @@
 
 #pragma once
 
+#include "stm32f4xx_hal.h"
+#include <cstddef>
+#include <cstdint>
+
 namespace bsp {
 
-
-
-class Exti {
+class Exti final {
 public:
-    virtual ~Exti() = default;
+    using Callback = void (*)(void *user);
 
-    virtual void enable() noexcept = 0;
-    virtual void disable() noexcept = 0;
+    Exti(IRQn_Type irq, uint16_t pin) noexcept;
+    ~Exti();
+
+    Exti(const Exti &) = delete;
+    Exti &operator=(const Exti &) = delete;
+
+    void setCallback(Callback cb, void *user) noexcept;
+    void enable() noexcept;
+    void disable() noexcept;
+
+    static void dispatch(uint16_t pin) noexcept;
+
+private:
+    static constexpr std::size_t kMaxExti = 16u;
+    static Exti *instances_[kMaxExti];
+
+    IRQn_Type irq_;
+    uint16_t pin_;
+    Callback cb_{nullptr};
+    void *user_{nullptr};
 };
 
-
-
-} //bsp
+} // namespace bsp

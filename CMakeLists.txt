@@ -45,9 +45,15 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
-    ${CMAKE_CURRENT_SOURCE_DIR}/APP/debug.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/APP/debug/debug.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/APP/app_main/app_main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/BSP/SpiBus.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Module/Lan9252.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/APP/soes_bridge.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/APP/ecat_obj.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/BSP/Exti.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/APP/ecat_slave.cpp
+
 
 )
 
@@ -56,7 +62,10 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
     ${CMAKE_CURRENT_SOURCE_DIR}/BSP
     ${CMAKE_CURRENT_SOURCE_DIR}/APP
+    ${CMAKE_CURRENT_SOURCE_DIR}/APP/app_main
     ${CMAKE_CURRENT_SOURCE_DIR}/Module
+    ${CMAKE_CURRENT_SOURCE_DIR}/APP/debug
+
 )
 
 # Add project symbols (macros)
@@ -67,9 +76,25 @@ target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
 # Remove wrong libob.a library dependency when using cpp files
 list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
 
+add_library(soes STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc_coe.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc_eep.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc_foe.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc_eoe.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/ecat_slv.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes-esi/objectlist.c
+)
+
+target_include_directories(soes PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes-esi
+)
+
+
 # Add linked libraries
 target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
-
+    soes
     # Add user defined libraries
 )
