@@ -40,7 +40,7 @@ class EcatSlave {
     
 public:
 
-    EcatSlave(Lan9252& lan9252, EcatApp& app,
+    EcatSlave(Module::Lan9252& lan9252, EcatApp& app,
         bsp::Exti& pdiIrq, bsp::Exti& sync0Irq, bsp::Exti& sync1Irq,
         bsp::Clock& clock) noexcept;
 
@@ -53,10 +53,12 @@ public:
     void onSync0Irq() noexcept;
     void onSync1Irq() noexcept;
 
+    void onOutputs() noexcept;
+    void onInputs() noexcept;
     uint16_t onDcCheck() noexcept;
 
 private:
-    Lan9252& lan9252_;
+    Module::Lan9252& lan9252_;
     EcatApp& app_;
     bsp::Exti& pdiIrq_;
     bsp::Exti& sync0Irq_;

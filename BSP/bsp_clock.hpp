@@ -11,15 +11,18 @@
 
 #pragma once
 
+#include "stm32f4xx_hal.h"
+#include <cstdint>
+
 namespace bsp {
 
-class Clock {
+class Clock final{
 
 public:
-    virtual ~Clock() = default;
+    ~Clock() = default;
 
-    virtual uint32_t nowMs() noexcept = 0;
-    virtual void delayMs(uint32_t ms) noexcept = 0;
+    uint32_t nowMs() noexcept{ return HAL_GetTick();}
+    void delayMs(uint32_t ms) noexcept{ HAL_Delay(ms);}
 
 private:
 

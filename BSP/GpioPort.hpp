@@ -12,20 +12,27 @@
 
 #pragma once
 
+#include "main.h"
+#include <cstdint>
 namespace bsp {
 
-class GpioPort {
+class GpioPort final{
 public:
-    virtual ~GpioPort() = default;
 
-    /* true = 高电平，false = 低电平 */
-    virtual void write(bool high) noexcept = 0;
+    explicit GpioPort(GPIO_TypeDef *port, uint16_t pin) noexcept
+        : port_(port), pin_(pin) {}    
+    ~GpioPort() = default;
+
+    void Pullup(void) noexcept { HAL_GPIO_WritePin(port_, pin_, GPIO_PIN_SET); };
+    void Pulldown(void) noexcept{ HAL_GPIO_WritePin(port_, pin_, GPIO_PIN_RESET); };
 
     /* 返回当前电平：true = 高，false = 低 */
-    virtual bool read() noexcept = 0;
+    bool read() noexcept { return HAL_GPIO_ReadPin(port_, pin_) == GPIO_PIN_SET; };
 
 private:
+    GPIO_TypeDef *port_;
+    uint16_t pin_;
 
 };
 
-} //bsp
+} // namespace bsp
